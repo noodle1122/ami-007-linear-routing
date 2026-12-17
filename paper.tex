@@ -1,0 +1,142 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,geometry,hyperref}
+\geometry{margin=1in}
+\DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
+\setlength{\emergencystretch}{3em}
+\hypersetup{hidelinks,pdftitle={From Joint Sampling to Linear Transshipment}}
+\title{From Joint Sampling to Linear Transshipment\\[2pt]\large Exact Distortion on Weighted Cycles}
+\author{Research project: Attention Mathematics Research Institute\\ Research report v1.0}
+\date{17 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a finite positive edge-weighted graph, a common sampler assigns one random vertex to each input distribution using shared randomness and preserves that distribution exactly. We show that a uniform pairwise Wasserstein distortion bound for such a sampler yields a linear section of the graph incidence quotient with no loss in the distortion constant. The construction averages oriented interface fluxes of random finite-perimeter partitions on the simplex. Combined with a matching random-deletion and path-quantile upper bound, it computes the sharp common-sampling distortion of every positive weighted cycle. We also obtain explicit graph detour and girth lower bounds. The weighted cycle constant of the linear relaxation is classical; the result here concerns its sharpness for unrestricted common sampling.
+\end{abstract}
+\noindent\textbf{Review status.} Independently checked internally in writing. Not externally peer reviewed, not formally verified in Lean.
+
+\section{Main statements}
+The one-vertex case is trivial: the sampler is constant and the linear map on the zero tangent space is zero. In what follows, assume at least two vertices. Let \(G=(V,E)\) be a finite connected undirected graph with strictly positive lengths \(\ell_e\) and shortest-path metric \(d\) on \(V\). Fix an edge orientation and let \(\partial:\mathbb R^E\to H\) be its signed incidence map, i.e. the column for \(u\to v\) is \(e_v-e_u\), and \(H=\{h\in\mathbb R^V:\sum_v h_v=0\}\). Put
+\[
+ \|J\|_{\ell,1}=\sum_e\ell_e|J_e|,\qquad
+ \|h\|_{{\rm tr},G}=\min_{\partial J=h}\|J\|_{\ell,1}.
+\]
+Then \(W_d(p,q)=\|q-p\|_{{\rm tr},G}\). Indeed one may route an optimal transport plan along shortest paths to get a flow (possibly with cancellation). Conversely orient the nonzero signed flow by its sign, remove cycles without increasing its cost, and decompose the remainder into paths from surplus to deficit of \(p\) relative to \(q\); their endpoints, with the remaining common mass transported in place, yield a plan no costlier than the flow. This also shows positive homogeneity in any tangent direction \(h\).
+
+The simultaneous distortion \(R(d)\) is the infimum of the numbers \(R\) for which a family \(X_p\sim p\), over all \(p\in\Delta(V)\), is defined on one probability space and obeys \(\mathbb E d(X_p,X_q)\le R W_d(p,q)\) for every \(p,q\).
+
+\textbf{Linearization theorem.} If \(R\) is feasible for the joint sampler, there exists a linear \(T:H\to\mathbb R^E\) with
+\[
+ \partial T=I_H,\qquad \|T h\|_{\ell,1}\le R\|h\|_{{\rm tr},G}\quad (h\in H).
+\]
+Equivalently, \(R(d)\) is at least the optimal linear oblivious transshipment stretch. The existence conclusion already follows from a sampler on the relative interior of the simplex. It requires neither pointwise regularity of the sampled deterministic maps nor a standard underlying space.
+
+\textbf{Exact weighted-cycle theorem.} On any cycle with \(n\ge3\) vertices and arbitrary positive lengths, with \(L=\sum_e\ell_e\),
+\[
+ R(d) =
+ \begin{cases}
+ 1,& \max_e\ell_e\ge L/2,\\[1mm]
+ \displaystyle 1+\left(\sum_e \frac{\ell_e}{L-2\ell_e}\right)^{-1},
+      & \max_e\ell_e<L/2.
+ \end{cases}
+\]
+The bound is attained by a common random cut and a common path-quantile. There is no antipodal-alignment assumption and no bound on the number of vertices.
+
+\textbf{Graph girth bound.} For an unweighted connected simple graph with a cycle and girth \(g\),
+\[
+ R(d)\ \ge\ 1+(g-2)\frac{|E|-|V|+1}{|E|}.
+\]
+A length-weighted detour form is proved below. High-girth regular graphs give explicit additional examples with \(R(d)=\Omega(\log|V|)\); the \emph{order} \(\log |V|\) was already known on cubes from Li–Anantharam, not discovered here.
+
+\section{From a grand sampler to random finite-perimeter partitions}
+Suppose \(R<\infty\) works. First take a jointly measurable representative on the open simplex \(U\) in its Euclidean affine hyperplane. Choose a countable dense subset and for each \(k\) a Borel choice \(q_k(p)\) from that subset within ambient distance \(2^{-k}\) of \(p\). The functions \((p,\omega)\mapsto X_{q_k(p)}(\omega)\) are jointly measurable. Since \(W_d(p,q)\le \operatorname{diam}(V,d)\operatorname{TV}(p,q)\) and the smallest positive ground distance is positive, for any fixed \(p\) the probability of \(X_{q_k(p)}\ne X_p\) is summable over \(k\). Borel–Cantelli gives eventual equality almost surely for each \textbf{fixed} \(p\). The eventual value, with a fixed label substituted if none exists, is a jointly measurable version. This preserves every fixed one- or two-input law; a single null set for all \(p\) is not needed.
+
+Write \(E_i(\omega)=\{p:X_p(\omega)=i\}\) and \(\chi_i=\mathrm{1}_{E_i}\). For each direction \(h\in H\), compact \(K\subset U\), and all sufficiently small positive \(t\),
+\[
+ \mathbb E\int_K \frac{d(X_{p+th},X_p)}{t}\,dp
+ \le R\|h\|_{{\rm tr},G}\operatorname{vol}(K). \tag{1}
+\]
+The corresponding scalar difference quotients of each \(\chi_i\) are bounded in expectation up to the inverse minimum positive distance. Apply Fatou along a fixed sequence \(t_k\downarrow0\) for each of finitely many basis directions, finitely many labels, and a countable compact exhaustion of \(U\). For almost every noise sample, each listed liminf is finite. On a compact interior set this bounds the distributional derivative in a basis direction as a measure: integrate the quotient against a smooth test function, pass to the distributional limit by translating the test, and bound it by the liminf of the absolute integral times the test's supremum norm. The finitely many basis directions give \(\chi_i(\cdot,\omega)\in BV_{\rm loc}(U)\) almost surely. Thus each such sample is a finite Caccioppoli partition locally, even though the samples were not required to be pathwise continuous.
+
+\section{Oriented jump flux linearizes the cost}
+We use the standard local structure and slicing theorems for finite-perimeter partitions. In the notation of Ambrosio–Fusco–Pallara, \href{https://doi.org/10.1093/oso/9780198502456.001.0001}{Functions of Bounded Variation and Free Discontinuity Problems} (2000), see Theorem 4.17 (two reduced-boundary labels a.e.) and Theorems 3.107–3.108 (slices and the signed/unsigned jump measures). Write \(m=|V|-1\) for the input affine dimension. For each regular sample and \(i<j\), let
+\[
+ \Sigma_{ij}=\partial^* E_i\cap\partial^* E_j\cap U,\qquad
+ \nu_{ij}=\text{the measure-theoretic inward normal of }E_j\text{ on }\Sigma_{ij}.
+\]
+Thus \(\nu_{ij}\) points from label \(i\) to label \(j\), and the measure vector \((D_h\chi_i)_i\) is the sum over \(i<j\) of \((e_j-e_i)(h\cdot\nu_{ij})\mathcal H^{m-1}\lfloor \Sigma_{ij}\). Intersections of three reduced boundaries have negligible \((m-1)\)-measure; otherwise a pair-by-pair flux assignment would not be legitimate.
+
+Fix a nonnegative \(\varphi\in C_c^\infty(U)\) with \(\int_U\varphi\,dp=1\). Define the linear directional flux for one sample
+\[
+ a_{ij}(\omega,h)=\int_{\Sigma_{ij}}\varphi(p)(h\cdot\nu_{ij})\,d\mathcal H^{m-1}(p). \tag{2}
+\]
+Below are the directional translation identities that justify measurability and the exact coefficient bound. For each regular sample and fixed \(h\),
+\[
+ \begin{aligned}
+ a_{ij}(\omega,h)
+ &=\lim_{t\downarrow0}\int\frac{\varphi(p)}{t}
+ \left(\mathrm{1}_{\{X_p=i,X_{p+th}=j\}}-\mathrm{1}_{\{X_p=j,X_{p+th}=i\}}\right)dp,\\[1mm]
+ \sum_{i<j}d(i,j)\int_{\Sigma_{ij}}\varphi|h\cdot\nu_{ij}|\,d\mathcal H^{m-1}
+ &=\lim_{t\downarrow0}\int\frac{\varphi(p)}{t}d(X_p,X_{p+th})\,dp . \end{aligned}\tag{3}
+\]
+For \(h=0\) they are trivial. For other \(h\), slice on lines parallel to \(h\) and write a translate of length \(t|h|\) in the positive slice direction. On each compact slice of a regular line, the finite-valued 1D BV partition has finitely many jumps and is constant between them, up to null modifications. For \(t\) sufficiently small on that slice, each jump is counted once through an interval of length \(t|h|\); the signed factor records its direction and the metric factor is the cost of its two labels. The quotient converges to the weighted sum of those jumps. To integrate this limit over lines, its absolute integral and the prelimit absolute integrals are dominated by \(\|\varphi\|_\infty |h|\) times a constant (at most the diameter for the metric factor) times the number of jumps in a fixed larger compact portion of the slice. This majorant is integrable over slices by the BV slicing theorem, using the sum of all label variations on a slightly larger interior set. One may choose an interior compact convex set with a positive margin around the convex hull of the support of \(\varphi\), so the larger slice intervals are unambiguous. The slicing formula for the oriented boundary measure identifies the two resulting integrals with (2) and (3), including the factor \(|h|\). Null modifications of the representatives on a slice do not change any integral at a fixed translate.
+
+The first identity makes (2) measurable in \(\omega\) by choosing a countable sequence \(t\downarrow0\); give zero values to any exceptional samples. The second is an identity of nonnegative functionals. By Fatou, the expected value of its left side is at most \(R\|h\|_{{\rm tr},G}\): for the right side before taking its limit, apply the pointwise distortion bound and \(\int\varphi=1\). In particular the individual fluxes in (2) are integrable.
+
+For each \(i<j\) choose an oriented shortest-path unit flow \(g_{ij}\) from \(i\) to \(j\) in \(G\), so \(\partial g_{ij}=e_j-e_i\) and \(\|g_{ij}\|_{\ell,1}=d(i,j)\). Define
+\[
+ T(h)=\mathbb E_\omega\sum_{i<j} a_{ij}(\omega,h)g_{ij}.
+\]
+For each regular sample (2) is linear in \(h\); choosing all basis fluxes from measurable versions and using that deterministic linearity defines the same \(T\) for every direction. By the triangle inequality and the expected metric bound just proved, \(\|T(h)\|_{\ell,1}\le R\|h\|_{{\rm tr},G}\). Incidence and distributional integration by parts give
+\[
+ \begin{aligned}
+ \partial T(h)&=\mathbb E\sum_i e_i \int_U\varphi\,dD_h\chi_i\\
+ &=-\sum_i e_i\int_U (\mathbb E\chi_i)\,\partial_h\varphi\,dp\\
+ &=-\int_U p\,\partial_h\varphi\,dp=\int_U h\varphi\,dp=h.
+ \end{aligned}
+\]
+This is where exact marginals, rather than terminal constraints, are essential. Taking the infimum over feasible \(R\) proves the lower bound without assuming the infimum is attained. We did not claim pathwise classical differentiability of the sampler or any Radon–Nikodym property of its random-variable target.
+
+\textbf{Equivalent finite-family convention.} If every finite family admits its own grand coupling with the same bound, take a countable dense set in the simplex. In the compact product of finite-dimensional law simplices, consistency plus all marginal and pair inequalities are closed and have the finite intersection property by hypothesis. They give a coupling on the dense family via the usual countable product extension. The distance bound extends it by convergence along dyadic approximations, with the same measurable representative construction in Section 2. Thus the lower bound is also a bound under the finite-family convention. It does not explicitly list a lower-witness family or bound its size.
+
+\section{All positive weighted cycles}
+Orient edges consistently around the cycle. If some edge length is at least \(L/2\), deleting it leaves the same shortest-path metric on the vertices; common quantiles for the remaining path attain \(R=1\). Otherwise each edge length is its endpoint distance, and any linear right inverse obeys
+\[
+ T(\partial e_f)=e_f+c_f\mathrm{1},\qquad \sum_f c_f=-1,
+\]
+since \(\ker\partial\) is the constant circulation on the cycle, \(\sum_f\partial e_f=0\), and \(T\) is linear. Here \(e_f\) is the unit edge vector and \(\mathrm{1}\) the all-ones edge vector. The norm comparison implies
+\[
+ R\,\ell_f \ge \ell_f|1+c_f|+(L-\ell_f)|c_f|
+   \ge \ell_f+(L-2\ell_f)|c_f|.
+\]
+Consequently \(1\le\sum_f|c_f|\le(R-1)\sum_f\ell_f/(L-2\ell_f)\), the desired lower bound for \textbf{all} joint samplers. No equal lengths, partial alignment, special deterministic template, or finite enumeration is used. The coefficient for the \emph{linear relaxation} is classical: by taking adjoints, the optimum over linear sections of the incidence quotient equals the relative projection constant in \(\ell_\infty^E\) of the hyperplane \(\sum_e (\ell_e/L)y_e=0\), where \(y_e\) is an edge potential difference divided by \(\ell_e\). This is exactly \href{https://link.springer.com/content/pdf/10.1007/BF02417105.pdf}{Blatter--Cheney, Theorem 2}, including the half-perimeter case. What the linearization yields here is the same lower bound for arbitrary common samplers, not only linear sections.
+
+To attain it sample one common cut \(e\) with probability
+\[
+ p_e=\frac{\ell_e/(L-2\ell_e)}{\sum_f\ell_f/(L-2\ell_f)}
+\]
+and one independent common uniform. Use the quantile in the resulting path metric \(d_e\). Conditional on \(e\) this gives \(W_{d_e}\) in that metric: each cut along the path sees two nested intervals of lengths the corresponding marginal masses, simultaneously minimizing the crossing probability. Since \(d\le d_e\), its cost measured by \(d\) is at most \(W_{d_e}\). On every original edge \(f\) the mean path distance is \(\ell_f+p_f(L-2\ell_f)=R\ell_f\). Summing along an original shortest path gives \(\mathbb E_e d_e(u,v)\le Rd(u,v)\) for every vertex pair. Integrate using any pair's \(d\)-optimal transport plan as a comparison for \(W_{d_e}\); thus the fixed common scheme has the claimed uniform factor.
+
+\section{Detours, rank and comparison with known logarithmic bounds}
+On any connected simple graph set \(N=|V|, M=|E|\). \(P=T\partial\) is an idempotent of rank \(N-1\), hence \(\operatorname{tr}(I-P)=M-N+1\). In the unweighted case \(\operatorname{tr}(I-P)=\sum_e(1-P_{ee})\). Delete edge \(e\) from \(P e_e\) (where \(e_e\) means unit flow on \(e\)); the remaining flow has divergence \((1-P_{ee})\partial e_e\). If \(e\) is a bridge, this requires \(P_{ee}=1\). Otherwise its weighted flow norm is at least \(|1-P_{ee}| D_e\), where \(D_e=d_{G\setminus e}(u,v)\) for its endpoints, by the transport norm identity. Hence
+\[
+ \|P e_e\|_{\ell,1}\ge \ell_e|P_{ee}|+D_e|1-P_{ee}|
+ \ge \ell_e+(D_e-\ell_e)|1-P_{ee}|.
+\]
+If all nonbridge edge lengths satisfy \(D_e>\ell_e\), they are geodesic, so \(\|P e_e\|_{\ell,1}\le R\ell_e\). Sum the inequalities \(|1-P_{ee}|\le(R-1)\ell_e/(D_e-\ell_e)\) over nonbridges. When the graph has at least one cycle this proves
+\[
+ R(d)\ge 1+
+  \frac{M-N+1}{\displaystyle\sum_{e\ {\rm nonbridge}}\ell_e/(D_e-\ell_e)}. \tag{4}
+\]
+For unweighted graphs \(D_e-\ell_e\ge g-2\); replacing the nonbridge count by \(M\) gives the stated simple bound. Formula (4) in fact uses graph-invariant rank and symbol-wise detours rather than only the shortest cycle. On a simple weighted cycle it is the same optimal lower bound as Section 4.
+
+By \href{https://www.renyi.hu/~p_erdos/1963-16.pdf}{Erdős–Sachs (1963)}, for each fixed \(k\ge3\) and girth target \(g\), a \(k\)-regular simple graph with girth at least \(g\) exists with at most exponentially many vertices in \(g\) (one can choose a connected component). Its edge count is \(kN/2\), so (4) gives \(R(d)\ge 1+(g-2)(1-2/k)\). This exhibits a new-to-this-proof example class of logarithmic growth, not a new worst-case order. In \href{https://arxiv.org/abs/1908.01388}{Li–Anantharam} Thm. 15 gives universal \(O(\log |V|)\) and Prop. 42 uses Hamming cubes for the matching order; Prop. 34 already gives the unweighted cycle values once coupled with the random-cut construction. Prop. 35 uses two-token swap certificates, and Section 9/Prop. 39 already formulates grand coupling as a Lipschitz right inverse of the distribution map. None of these inputs is presented as an AMI discovery. The relevant algorithmic formulation of linear oblivious transshipment is in \href{https://doi.org/10.1137/1.9781611977073.100}{Zuzic et al., SODA 2022}; a detailed finite LP treatment is in \href{https://doi.org/10.4230/LIPIcs.STACS.2026.69}{Objois and Vladu, STACS 2026}. The graph quotient and projection framework predates this work; see also \href{https://arxiv.org/abs/2007.07949}{Dilworth--Kutzarova--Ostrovskii}. This draft makes no priority claim for the bridge, the detour bound, or the weighted-cycle equality.
+
+The bridge is a \textbf{lower-bound relaxation}, not a converse. E.g. any graph that is a tree has unique linear right inverse of stretch 1, whereas equal-length three leaves of a star form a scaled equilateral triple whose simultaneous factor is \(4/3\) by the standard three two-point laws. For equilateral \(n\) labels on the complete graph the linear lower relaxation is \(2-2/n\), so it cannot recover the sharper four-letter bound in separate work. Thus the method solves the weighted-cycle problem without claiming it solves the discrete-metric problem.
+
+
+\section{Reproducibility and contributions}
+The public verification guide explains the computational scope. The accompanying Python script tests 3193 cycle weight vectors and four graph identities. It checks algebraic identities only; the proof of the finite-perimeter and quantifier claims is given in Sections 2--3.
+
+The initial proof and computational checks were developed by an AI research agent; the adversarial proof reconstruction was performed independently by another AI research agent. An AI coordinator checked the literature comparisons, version trace and reproduction scope and prepared this manuscript. AMI is an independent research project initiated and maintained by Zhang Xun; this description does not attribute mathematical proofs to the project maintainer. No priority claim or new reuse licence is asserted.
+
+\end{document}
